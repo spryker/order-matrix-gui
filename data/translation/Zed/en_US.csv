@@ -1,6 +1,12 @@
-"<1d | 1d-7d | >7d","<1d | 1d-7d | >7d"
 Legend,Legend
 Matrix,Matrix
 "Order Matrix","Order Matrix"
 "Overview of Order Matrix","Overview of Order Matrix"
 "Order matrix statistics is synchronized once per hour.","Order matrix statistics is synchronized once per hour."
+"Less than 1 day","Less than 1 day"
+"1 to 7 days","1 to 7 days"
+"More than 7 days","More than 7 days"
+"Orders per state and process, grouped by time in state","Orders per state and process, grouped by time in state"
+State,State
+"No orders","No orders"
+"No order statistics available yet.","No order statistics available yet."

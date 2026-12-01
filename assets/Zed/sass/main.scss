@@ -1,0 +1,214 @@
+/**
+ * Copyright (c) 2016-present Spryker Systems GmbH. All rights reserved.
+ * Use of this software requires acceptance of the Evaluation License Agreement. See LICENSE file.
+ */
+
+.order-matrix {
+    $block: &;
+    --order-matrix-surface: var(--ins-card-bg, var(--bs-card-bg, var(--bs-body-bg, #fff)));
+    --order-matrix-border: var(--ins-border-color, var(--bs-border-color, #dee2e6));
+    --order-matrix-muted: color-mix(
+        in sRGB,
+        var(--ins-body-color, var(--bs-body-color, #4c4c5c)) 85%,
+        var(--order-matrix-surface)
+    );
+    --order-matrix-head-bg: var(--ins-tertiary-bg, var(--bs-tertiary-bg, #f8f9fa));
+    --order-matrix-fresh: var(--ins-primary, var(--bs-primary, #1ebea0));
+    --order-matrix-aging: var(--ins-warning, var(--bs-warning, #f7a54a));
+    --order-matrix-stale: var(--ins-danger, var(--bs-danger, #e71c00));
+    --order-matrix-text-shade: #000;
+    --order-matrix-focus: color-mix(in sRGB, var(--order-matrix-fresh) 55%, var(--order-matrix-text-shade));
+    --order-matrix-first-col-width: 14rem;
+    --order-matrix-process-max-width: 9rem;
+    font-variant-numeric: tabular-nums;
+
+    [data-bs-theme='dark'] & {
+        --order-matrix-text-shade: #fff;
+    }
+
+    &__header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+
+    &__title {
+        margin: 0;
+        font-size: 0.9375rem;
+        font-weight: var(--ins-font-weight-semibold, 600);
+    }
+
+    &__subtitle {
+        color: var(--order-matrix-muted);
+        font-size: 0.75rem;
+    }
+
+    &__legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        color: var(--order-matrix-muted);
+        font-size: 0.75rem;
+    }
+
+    &__legend-item,
+    &__bucket {
+        --order-matrix-bucket-text: color-mix(
+            in sRGB,
+            var(--order-matrix-bucket-color) 55%,
+            var(--order-matrix-text-shade)
+        );
+    }
+
+    &__legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+    }
+
+    &__swatch {
+        width: 0.625rem;
+        height: 0.625rem;
+        border-radius: 50%;
+        background-color: var(--order-matrix-bucket-text);
+    }
+
+    &__scroll {
+        position: relative;
+        max-height: 55vh;
+        overflow: auto;
+        overscroll-behavior: contain;
+
+        &:focus-visible {
+            outline: 2px solid var(--order-matrix-focus);
+            outline-offset: -2px;
+        }
+    }
+
+    &__table {
+        margin: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+
+        th,
+        td {
+            padding: 0.5rem 0.625rem;
+            border-bottom: 1px solid var(--order-matrix-border);
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background-color: var(--order-matrix-head-bg);
+            color: var(--order-matrix-muted);
+            font-size: 0.6875rem;
+            font-weight: var(--ins-font-weight-semibold, 600);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        tbody tr:last-child > * {
+            border-bottom: 0;
+        }
+
+        tbody tr:hover > * {
+            background-color: color-mix(in sRGB, var(--order-matrix-fresh) 6%, var(--order-matrix-surface));
+        }
+
+        #{$block}__state {
+            position: sticky;
+            left: 0;
+            z-index: 1;
+            width: var(--order-matrix-first-col-width);
+            min-width: var(--order-matrix-first-col-width);
+            border-right: 1px solid var(--order-matrix-border);
+            background-color: var(--order-matrix-surface);
+            font-weight: var(--ins-font-weight-medium, 500);
+            text-align: start;
+        }
+
+        thead #{$block}__state {
+            z-index: 3;
+            background-color: var(--order-matrix-head-bg);
+        }
+    }
+
+    &__process,
+    &__cell {
+        text-align: center;
+    }
+
+    &__process-name {
+        display: block;
+        max-width: var(--order-matrix-process-max-width);
+        margin-inline: auto;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    &__buckets {
+        display: inline-flex;
+        gap: 0.125rem;
+    }
+
+    &__bucket {
+        --order-matrix-bucket-color: var(--order-matrix-muted);
+        display: inline-flex;
+        min-width: 1.875rem;
+        justify-content: center;
+        border-radius: var(--ins-border-radius-pill, 50rem);
+        color: var(--order-matrix-muted);
+        font-size: 0.75rem;
+        line-height: 1.5rem;
+
+        a {
+            display: block;
+            width: 100%;
+            padding-inline: 0.375rem;
+            border-radius: inherit;
+            color: inherit;
+            font-weight: var(--ins-font-weight-semibold, 600);
+            text-decoration: none;
+        }
+
+        a:hover,
+        a:focus-visible {
+            background-color: var(--order-matrix-bucket-text);
+            color: var(--order-matrix-surface);
+        }
+
+        a:focus-visible {
+            outline: 2px solid var(--order-matrix-bucket-text);
+            outline-offset: 2px;
+        }
+
+        &:has(a) {
+            background-color: color-mix(in sRGB, var(--order-matrix-bucket-color) 14%, transparent);
+            color: var(--order-matrix-bucket-text);
+        }
+
+        &--fresh {
+            --order-matrix-bucket-color: var(--order-matrix-fresh);
+        }
+
+        &--aging {
+            --order-matrix-bucket-color: var(--order-matrix-aging);
+        }
+
+        &--stale {
+            --order-matrix-bucket-color: var(--order-matrix-stale);
+        }
+    }
+
+    &__empty-cell {
+        color: var(--order-matrix-muted);
+    }
+}

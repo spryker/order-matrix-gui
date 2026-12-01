@@ -1,6 +1,12 @@
-"<1d | 1d-7d | >7d","<1Tag| 1-7Tage | >7Tag"
 Legend,Legende
 Matrix,Matrix
 "Order Matrix",Bestellungsmatrix
 "Overview of Order Matrix","Übersicht der Bestellungsmatrix"
 "Order matrix statistics is synchronized once per hour.","Die Bestellungsmatrixstatistiken werden einmal pro Stunde synchronisiert."
+"Less than 1 day","Weniger als 1 Tag"
+"1 to 7 days","1 bis 7 Tage"
+"More than 7 days","Mehr als 7 Tage"
+"Orders per state and process, grouped by time in state","Bestellungen pro Status und Prozess, gruppiert nach Verweildauer im Status"
+State,Status
+"No orders","Keine Bestellungen"
+"No order statistics available yet.","Noch keine Bestellstatistiken verfügbar."

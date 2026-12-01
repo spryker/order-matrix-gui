@@ -1,51 +1,117 @@
 {% extends '@Gui/Layout/layout.twig' %}
 
+{% set orderMatrixClass = 'order-matrix' %}
+{% set orderMatrixBucketDelimiter = ' | ' %}
+{% set orderMatrixBuckets = [
+    { modifier: 'fresh', label: 'Less than 1 day' },
+    { modifier: 'aging', label: '1 to 7 days' },
+    { modifier: 'stale', label: 'More than 7 days' },
+] %}
+
+{% block head_css %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ assetsPath('css/spryker-zed-order-matrix-gui-main.css') }}">
+{% endblock %}
+
 {% block section_title %}
     {{ 'Overview of Order Matrix' | trans }}
 {% endblock %}
 
 {% block content %}
-    <div class="alert alert-warning">
-        <div class="alert__text">
-            {{ 'Order matrix statistics is synchronized once per hour.' | trans }}
+    {% block order_matrix_notice %}
+        <div class="alert alert-info d-flex align-items-center gap-2" role="status">
+            <span class="material-symbols-outlined"  aria-hidden="true">info</span>
+            <span>{{ 'Order matrix statistics is synchronized once per hour.' | trans }}</span>
         </div>
-    </div>
+    {% endblock %}
 
-    {% embed '@Gui/Partials/widget.twig' with { widget_title: 'Matrix' | trans } %}
+    {% block order_matrix_card %}
+        <div class="card {{ orderMatrixClass }}" data-qa="order-matrix">
+            <div class="card-header {{ orderMatrixClass }}__header">
+                <div>
+                    <h2 class="{{ orderMatrixClass }}__title">{{ 'Matrix' | trans }}</h2>
+                    <div class="{{ orderMatrixClass }}__subtitle">{{ 'Orders per state and process, grouped by time in state' | trans }}</div>
+                </div>
 
-        {% block widget_content %}
-
-            <table class="table">
-                <thead>
-                {% for row in matrix | slice(0, 1) %}
-                    <tr>
-                        {% for element in row %}
-                            <th>
-                                {{ element | raw }}
-                            </th>
+                {% block order_matrix_legend %}
+                    <ul class="{{ orderMatrixClass }}__legend" aria-label="{{ 'Legend' | trans }}">
+                        {% for bucket in orderMatrixBuckets %}
+                            <li class="{{ orderMatrixClass }}__legend-item {{ orderMatrixClass }}__bucket--{{ bucket.modifier }}">
+                                <span class="{{ orderMatrixClass }}__swatch" aria-hidden="true"></span>
+                                {{ bucket.label | trans }}
+                            </li>
                         {% endfor %}
-                    </tr>
-                {% endfor %}
-                </thead>
-                <tbody>
-                {% for row in matrix | slice(1) %}
-                    <tr>
-                        {% for element in row %}
-                            <td>
-                                {{ element | raw }}
-                            </td>
-                        {% endfor %}
-                    </tr>
-                {% endfor %}
-                </tbody>
-            </table>
+                    </ul>
+                {% endblock %}
+            </div>
 
+            <div class="card-body p-0">
+                {% if matrix | length > 1 %}
+                    {% block order_matrix_table %}
+                        <div class="{{ orderMatrixClass }}__scroll" tabindex="0" role="region" aria-label="{{ 'Matrix' | trans }}">
+                            <table class="table {{ orderMatrixClass }}__table" data-qa="order-matrix-table">
+                                <thead>
+                                    {% for row in matrix | slice(0, 1) %}
+                                        <tr>
+                                            {% for element in row %}
+                                                {% if loop.first %}
+                                                    <th scope="col" class="{{ orderMatrixClass }}__state">{{ 'State' | trans }}</th>
+                                                {% else %}
+                                                    <th scope="col" class="{{ orderMatrixClass }}__process">
+                                                        <span class="{{ orderMatrixClass }}__process-name" title="{{ element }}">{{ element }}</span>
+                                                    </th>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </tr>
+                                    {% endfor %}
+                                </thead>
+                                <tbody>
+                                    {% for row in matrix | slice(1) %}
+                                        <tr>
+                                            {% for element in row %}
+                                                {% if loop.first %}
+                                                    <th scope="row" class="{{ orderMatrixClass }}__state">{{ element }}</th>
+                                                {% else %}
+                                                    <td class="{{ orderMatrixClass }}__cell">
+                                                        {% set bucketValues = element is empty ? [] : element | split(orderMatrixBucketDelimiter) %}
 
-            <h3>{{ 'Legend' | trans }}</h3>
-            <p>{{ '<1d | 1d-7d | >7d' | trans }}</p>
+                                                        {% if bucketValues | length == orderMatrixBuckets | length %}
+                                                            <span class="{{ orderMatrixClass }}__buckets">
+                                                                {% for bucketValue in bucketValues %}
+                                                                    {% set bucket = orderMatrixBuckets[loop.index0] %}
+                                                                    <span class="{{ orderMatrixClass }}__bucket {{ orderMatrixClass }}__bucket--{{ bucket.modifier }}" title="{{ bucket.label | trans }}">
+                                                                        <span class="visually-hidden">{{ bucket.label | trans }}:</span>
+                                                                        {{ bucketValue | raw }}
+                                                                    </span>
+                                                                {% endfor %}
+                                                            </span>
+                                                        {% elseif element is not empty %}
+                                                            {{ element | raw }}
+                                                        {% else %}
+                                                            <span class="{{ orderMatrixClass }}__empty-cell">                                                                                                                                     
+                                                                <span aria-hidden="true">&ndash;</span>
+                                                                <span class="visually-hidden">{{ 'No orders' | trans }}</span>
+                                                            </span>
+                                                        {% endif %}
+                                                    </td>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% endblock %}
+                {% else %}
+                    {% block order_matrix_empty %}
+                        <div class="text-center text-muted py-5" data-qa="order-matrix-empty">
 
-        {% endblock %}
-
-    {% endembed %}
-
+                            <span class="material-symbols-outlined mb-2" aria-hidden="true">table</span>
+                            <p class="mb-0">{{ 'No order statistics available yet.' | trans }}</p>
+                        </div>
+                    {% endblock %}
+                {% endif %}
+            </div>
+        </div>
+    {% endblock %}
 {% endblock %}
